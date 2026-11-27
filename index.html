@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>מסע הלמידה · Kids Education</title>
+  <meta name="description" content="Bilingual Hebrew/English lessons for kids">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="core/css/theme.css">
+</head>
+<body>
+  <main class="hub">
+    <section class="hero">
+      <div class="avatar" id="avatar"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <h1 id="hello"></h1>
+        <div><span class="tier" id="tier"></span></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-weight:700"><span id="xpText"></span><span id="nextText" class="hint" style="border:0;padding:0"></span></div>
+          <div class="xp-bar"><i id="xpBar"></i></div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:6px">🎒 האוסף שלי · My collection</div>
+          <div class="shelf" id="shelf"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="continue">▶ להמשיך · Continue</button>
+          <button class="btn secondary" id="edit">✏️ השחקן שלי · My player</button>
+        </div>
+      </div>
+    </section>
+    <div id="courses"></div>
+    <p class="hint" style="text-align:center;border:0">
+      <button class="btn small secondary" id="parents">👨‍👩‍👦 להורים · Parents</button>
+    </p>
+  </main>
+
+  <dialog id="profileDlg">
+    <form method="dialog">
+      <h2 style="margin-top:0">השחקן שלי · My player</h2>
+      <label>שם · Name <input type="text" id="pName" maxlength="12" autocomplete="off"></label>
+      <label>מספר חולצה · Shirt number <input type="number" id="pNum" min="1" max="99"></label>
+      <label>צבע עור · Skin</label>
+      <div class="swatches" id="pSkin"></div>
+      <label>צבע שיער · Hair</label>
+      <div class="swatches" id="pHair"></div>
+      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" value="ok">💾 שמור · Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="parentDlg">
+    <form method="dialog">
+      <h2 style="margin-top:0">להורים · Parents</h2>
+      <label><input type="checkbox" id="sAutoEn"> הקראה אוטומטית באנגלית · Auto read-aloud (English)</label>
+      <label><input type="checkbox" id="sAutoHe"> הקראה אוטומטית בעברית · Auto read-aloud (Hebrew)</label>
+      <label><input type="checkbox" id="sSound"> צלילים · Sound effects</label>
+      <label><input type="checkbox" id="sUnlock"> לפתוח את כל השיעורים · Unlock all lessons</label>
+      <p class="hint">ההתקדמות נשמרת בדפדפן הזה בלבד. · Progress is saved in this browser only.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" value="ok">סגור · Close</button>
+        <button class="btn secondary" value="reset" id="resetBtn">🗑️ איפוס התקדמות · Reset</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import { COURSES } from './lessons/index.js';
+    import { Progress } from './core/js/Progress.js';
+    import { Character } from './core/js/Character.js';
+    import { ITEMS, TIERS } from './core/js/items.js';
+    import { esc } from './core/js/Text.js';
+
+    const $ = (id) => document.getElementById(id);
+    const LEVEL_XP = 150;
+
+    function renderHero() {
+      const pr = Progress.profile;
+      const tier = Progress.examsPassed;
+      const ch = new Character(pr, tier, Progress.data.items);
+      $('avatar').innerHTML = ch.svg();
+      $('hello').innerHTML = pr.name ? `שלום <bdi>${esc(pr.name)}</bdi>! 👋` : 'שלום אלוף! 👋';
+      $('tier').innerHTML = `<bdi>${esc(ch.tierName.he)}</bdi> · <bdi dir="ltr">${esc(ch.tierName.en)}</bdi>`;
+      const xp = Progress.data.xp;
+      const level = Math.floor(xp / LEVEL_XP) + 1;
+      $('xpText').innerHTML = `רמה ${level} · <bdi dir="ltr">⭐ ${xp} XP</bdi>`;
+      $('xpBar').style.width = `${((xp % LEVEL_XP) / LEVEL_XP) * 100}%`;
+      const nextTier = TIERS[tier + 1];
+      $('nextText').textContent = nextTier ? `הבא: ${nextTier.name.he}` : '';
+      $('shelf').innerHTML = Object.entries(ITEMS).map(([id, it]) =>
+        `<div class="it ${Progress.hasItem(id) ? '' : 'locked'}" title="${esc(it.name.he)} · ${esc(it.name.en)}">${it.emoji}</div>`).join('');
+    }
+
+    function unlocked(c, n) {
+      if (Progress.data.unlockAll || n === c.lessons[0].n) return true;
+      return Progress.lesson(c.key(n - 1)).done;
+    }
+
+    function renderCourses() {
+      let firstOpen = null;
+      $('courses').innerHTML = COURSES.map((c) => `
+        <section class="course">
+          <h2>${c.icon} ${esc(c.title.he)} <span class="hint" dir="ltr" style="border:0;font-size:1rem;display:block">${esc(c.title.en)}</span></h2>
+          ${c.stages.map((s, si) => `
+            <div class="stage-block" style="border-top:8px solid ${s.color}">
+              <h3>${esc(s.title.he)} <span class="hint" dir="ltr" style="border:0;font-size:.9rem;display:block">${esc(s.title.en)}</span></h3>
+              <div class="sub"><div>${esc(s.sub.he)}</div><div dir="ltr" style="text-align:right">${esc(s.sub.en)}</div></div>
+              <div class="tiles">
+                ${s.lessons.map((l) => {
+                  const st = Progress.lesson(c.key(l.n));
+                  const open = unlocked(c, l.n);
+                  if (open && !st.done && !firstOpen) firstOpen = `player.html?course=${c.id}&lesson=${l.n}`;
+                  return `<a class="tile ${open ? '' : 'locked'} ${st.done ? 'done' : ''} ${l.exam ? 'exam' : ''}" href="player.html?course=${c.id}&lesson=${l.n}">
+                    <span class="num">${l.n}</span>
+                    <span class="ico">${open ? l.icon : '🔒'}</span>
+                    <span class="he">${esc(l.title.he)}</span>
+                    <span class="en">${esc(l.title.en)}</span>
+                    <span class="st">${st.done ? '⭐'.repeat(st.stars || 1) : ''}</span>
+                  </a>`;
+                }).join('')}
+              </div>
+            </div>`).join('')}
+        </section>`).join('');
+      const go = firstOpen || `player.html?course=${COURSES[0].id}&lesson=1`;
+      $('continue').onclick = () => { location.href = go; };
+    }
+
+    // ---- profile dialog ----
+    const SKINS = ['#ffdbb4', '#f1c27d', '#d29b6c', '#a86b3c', '#6b3f1f'];
+    const HAIRS = ['#1b1b1b', '#3b2414', '#7a4a21', '#d9a441', '#c0392b'];
+    function swatches(el, list, key) {
+      el.innerHTML = list.map((c) => `<button type="button" style="background:${c}" data-c="${c}" class="${Progress.profile[key] === c ? 'on' : ''}"></button>`).join('');
+      el.onclick = (e) => {
+        const c = e.target.dataset.c; if (!c) return;
+        Progress.setProfile({ [key]: c });
+        el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === c));
+        renderHero();
+      };
+    }
+    $('edit').onclick = () => {
+      $('pName').value = Progress.profile.name; $('pNum').value = Progress.profile.number;
+      swatches($('pSkin'), SKINS, 'skin'); swatches($('pHair'), HAIRS, 'hair');
+      $('profileDlg').showModal();
+    };
+    $('profileDlg').addEventListener('close', () => {
+      const num = Math.max(1, Math.min(99, Number($('pNum').value) || 10));
+      Progress.setProfile({ name: $('pName').value.trim().slice(0, 12), number: num });
+      renderHero();
+    });
+
+    // ---- parents dialog ----
+    $('parents').onclick = () => {
+      $('sAutoEn').checked = Progress.settings.autoReadEn;
+      $('sAutoHe').checked = Progress.settings.autoReadHe;
+      $('sSound').checked = Progress.settings.sound;
+      $('sUnlock').checked = Progress.data.unlockAll;
+      $('parentDlg').showModal();
+    };
+    $('parentDlg').addEventListener('close', () => {
+      if ($('parentDlg').returnValue === 'reset') {
+        if (confirm('למחוק את כל ההתקדמות? · Delete all progress?')) Progress.reset();
+      } else {
+        Progress.setSetting('autoReadEn', $('sAutoEn').checked);
+        Progress.setSetting('autoReadHe', $('sAutoHe').checked);
+        Progress.setSetting('sound', $('sSound').checked);
+        Progress.setUnlockAll($('sUnlock').checked);
+      }
+      renderHero(); renderCourses();
+    });
+
+    renderHero();
+    renderCourses();
+    if (!Progress.profile.name) setTimeout(() => $('edit').click(), 600);
+  </script>
+</body>
+</html>

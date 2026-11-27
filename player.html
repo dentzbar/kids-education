@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>שיעור · Lesson</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="core/css/theme.css">
+</head>
+<body>
+  <main class="player">
+    <div class="topbar">
+      <a class="btn round secondary" href="./index.html" aria-label="home">🏠</a>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+        <div class="title" id="title"></div>
+        <div class="progress"><i id="bar"></i></div>
+      </div>
+      <span class="xp-chip" id="xp"></span>
+    </div>
+    <div id="root"><p style="text-align:center">⚽ טוען… Loading…</p></div>
+  </main>
+  <nav class="nav" id="nav">
+    <button class="btn secondary back" aria-label="back">➡ חזרה</button>
+    <button class="btn next">הבא ⬅</button>
+  </nav>
+  <script type="module">
+    import { course } from './lessons/index.js';
+    import { LessonPlayer } from './core/js/LessonPlayer.js';
+    import { Progress } from './core/js/Progress.js';
+
+    const p = new URLSearchParams(location.search);
+    const c = course(p.get('course') || 'soccer');
+    const n = Number(p.get('lesson') || 1);
+    const root = document.getElementById('root');
+    try {
+      const prev = c.lesson(n - 1);
+      if (prev && !Progress.lesson(c.key(n - 1)).done && !Progress.data.unlockAll && !p.has('preview')) {
+        root.innerHTML = `<section class="stage reward"><div class="item-big">🔒</div>
+          <h2 class="big-title">צריך לסיים קודם את שיעור ${n - 1}</h2>
+          <p class="hint en" dir="ltr">Finish lesson ${n - 1} first.</p>
+          <a class="btn" href="player.html?course=${c.id}&lesson=${n - 1}">לשיעור ${n - 1} ⬅</a></section>`;
+        document.getElementById('nav').hidden = true;
+      } else {
+        const lesson = (await import('./' + c.modulePath(n))).default;
+        new LessonPlayer(root, lesson, {
+          lessonKey: c.key(n),
+          nav: document.getElementById('nav'),
+          bar: document.getElementById('bar'),
+          xp: document.getElementById('xp'),
+          title: document.getElementById('title'),
+        });
+      }
+    } catch (err) {
+      console.error(err);
+      root.innerHTML = `<section class="stage"><h2>אופס! השיעור לא נטען.</h2><p dir="ltr">Oops, the lesson did not load. ${String(err.message || err).replace(/</g, '&lt;')}</p></section>`;
+    }
+  </script>
+</body>
+</html>
