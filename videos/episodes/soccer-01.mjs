@@ -1,0 +1,50 @@
+// Episode 1 — The Game & the Pitch. Script for tools/build-videos.mjs.
+// Lines: Hebrew first (the voice), English under it. **word** = accent colour.
+// stop: 'bench' | 'center' | 'goal'.  kid: idle | kick | juggle | cheer | point | throw | dive
+// board: { pitch | clock | icons | compare | text }  big: a giant number/word instead of the board.
+export default {
+  n: 1,
+  tier: 0,
+  title: { he: 'המשחק והמגרש', en: 'The Game & the Pitch' },
+  beats: [
+    { stop: 'center', kid: 'juggle',
+      he: 'שלום! אני המאמן **כדורי**. היום נלמד מה זה כדורגל!',
+      en: "Hi! I'm Coach Kadur. Today: what is soccer!" },
+    { stop: 'goal', kid: 'kick',
+      he: 'שתי קבוצות, כדור אחד. מכניסים לשער — **גול**!',
+      en: 'Two teams, one ball. Into the goal: GOAL!' },
+    { stop: 'center', kid: 'point',
+      he: 'משחקים עם ה**רגליים**. ידיים — רק לשוער!',
+      en: 'We play with our feet. Hands: only the goalkeeper!',
+      board: { compare: [{ icon: 'boot', ok: true, label: 'רגל' }, { icon: 'hand', ok: false, label: 'יד' }] } },
+    { stop: 'center', kid: 'point',
+      he: 'זה ה**מגרש**. באמצע — עיגול המרכז.',
+      en: 'This is the pitch. In the middle: the center circle.',
+      board: { pitch: { zones: [{ rect: [52, 0, 1, 68], color: '#ffb703' }, { circle: [52.5, 34, 9.15], color: '#2f80ed' }], ball: [52.5, 34] } } },
+    { stop: 'center', kid: 'idle',
+      he: 'ליד כל שער יש **רחבה גדולה** ורחבה קטנה.',
+      en: 'By each goal: a big box and a small box.',
+      board: { pitch: { zones: [{ rect: [88.5, 13.84, 16.5, 40.32], color: '#ffb703' }, { rect: [99.5, 24.84, 5.5, 18.32], color: '#e63946' }, { rect: [0, 13.84, 16.5, 40.32], color: '#ffb703' }, { rect: [0, 24.84, 5.5, 18.32], color: '#e63946' }] } } },
+    { stop: 'center', kid: 'cheer', big: '11',
+      he: 'בכל קבוצה **11** שחקנים!',
+      en: '11 players on each team!' },
+    { stop: 'center', kid: 'point',
+      he: 'שוער, **הגנה**, קישור והתקפה.',
+      en: 'Goalkeeper, defense, midfield and attack.',
+      board: { pitch: { tokens: [
+        { t: 'gk', x: 5, y: 34, num: 1 },
+        { x: 18, y: 12, num: 2 }, { x: 16, y: 27, num: 4 }, { x: 16, y: 41, num: 5 }, { x: 18, y: 56, num: 3 },
+        { x: 34, y: 20, num: 8 }, { x: 32, y: 34, num: 6 }, { x: 34, y: 48, num: 10 },
+        { x: 47, y: 14, num: 7 }, { x: 49, y: 34, num: 9 }, { x: 47, y: 54, num: 11 }] } } },
+    { stop: 'goal', kid: 'kick',
+      he: 'ומוסרים לחברים — כי כדורגל זה **קבוצה**!',
+      en: 'And we pass to friends, because soccer is a team!' },
+  ],
+  words: [
+    { en: 'Goal', he: 'שער / גול', icon: 'goal' },
+    { en: 'Ball', he: 'כדור', icon: 'ball' },
+    { en: 'Team', he: 'קבוצה', icon: 'people' },
+  ],
+  reward: { icon: 'ball', he: 'קיבלת **כדור** משלך!', en: 'You got your own ball!' },
+  outro: { he: 'עכשיו — לשיעור ולחידון!', en: 'Now: to the lesson and the quiz!' },
+};

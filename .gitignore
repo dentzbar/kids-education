@@ -2,4 +2,6 @@ node_modules/
 .DS_Store
 screenshots/
 videos/.media/
-videos/.hyperframes/
+**/.hyperframes/
+videos/render-*.log
+videos/out/*.mp4
