@@ -50,6 +50,7 @@ await page.reload();
 if (shots) await page.screenshot({ path: 'screenshots/hub.png', fullPage: true });
 
 let total = 0;
+const known = new Map(); // question text -> right answer text (so exam retries pass)
 for (const l of lessons) {
   await page.goto(`${base}/player.html?course=soccer&lesson=${l.n}`);
   await page.waitForSelector('.stage');
@@ -57,12 +58,19 @@ for (const l of lessons) {
   while (guard++ < 400) {
     await page.waitForTimeout(shots ? 700 : 60);
     if (await page.$('.option:not([disabled])') && !(await page.$('.option.correct'))) {
-      const opts = await page.$$('.option:not([disabled])');
-      // answer: try each option until one turns green
-      for (const o of process.env.WRONG ? opts.reverse() : opts) {
+      // answer: use a remembered right answer, otherwise try each option until one turns green
+      const qText = await page.$eval('.stage .text-he', (e) => e.textContent).catch(() => '');
+      let opts = await page.$$('.option:not([disabled])');
+      if (process.env.WRONG && !known.has(qText)) opts = opts.reverse();
+      if (known.has(qText)) {
+        const want = known.get(qText);
+        for (const o of opts) if ((await o.textContent()) === want) { opts = [o, ...opts.filter((x) => x !== o)]; break; }
+      }
+      for (const o of opts) {
         await o.click();
         await page.waitForTimeout(40);
-        if (await page.$('.option.correct')) break;
+        const ok = await page.$('.option.correct');
+        if (ok) { known.set(qText, await ok.textContent()); break; }
       }
     }
     const retry = await page.$('.retry');
