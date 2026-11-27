@@ -12,6 +12,10 @@ export function stadiumSvg(id = 'stadium', opts = {}) {
   parts.push(`<defs>
     <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fd6"/><stop offset=".55" stop-color="#58a6f0"/><stop offset="1" stop-color="#a9d6ff"/></linearGradient>
     <linearGradient id="${id}-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57c443"/><stop offset="1" stop-color="#2f9a2a"/></linearGradient>
+    <filter id="${id}-dof" x="-2%" y="-5%" width="104%" height="110%"><feGaussianBlur stdDeviation="1.3"/></filter>
+    <linearGradient id="${id}-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6d6" stop-opacity=".22"/><stop offset=".6" stop-color="#fff6d6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="${id}-light" cx=".3" cy=".75" r=".8"><stop offset="0" stop-color="#fff8d0" stop-opacity=".22"/><stop offset="1" stop-color="#fff8d0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}-vig" cx=".5" cy=".5" r=".75"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
     <linearGradient id="${id}-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6472"/><stop offset="1" stop-color="#2d333d"/></linearGradient>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#${id}-sky)"/>`);
@@ -59,15 +63,23 @@ export function stadiumSvg(id = 'stadium', opts = {}) {
         s += `<rect x="${(x - size * 0.42).toFixed(1)}" y="${(y - size * 0.1).toFixed(1)}" width="${(size * 0.84).toFixed(1)}" height="${(size * 0.75).toFixed(1)}" rx="${(size * 0.25).toFixed(1)}" fill="${sh}"/>`;
         if (arms) s += `<path d="M${(x - size * 0.4).toFixed(1)} ${y.toFixed(1)} l-${(size * 0.2).toFixed(1)} -${(size * 0.6).toFixed(1)} M${(x + size * 0.4).toFixed(1)} ${y.toFixed(1)} l${(size * 0.2).toFixed(1)} -${(size * 0.6).toFixed(1)}" stroke="${sk}" stroke-width="${(size * 0.18).toFixed(1)}" stroke-linecap="round"/>`;
         s += `<circle cx="${x.toFixed(1)}" cy="${(y - size * 0.32).toFixed(1)}" r="${(size * 0.3).toFixed(1)}" fill="${sk}"/>`;
+        const hc = ['#2b1a10', '#5a3418', '#111111', '#c9a15a', '#7a4a21'][Math.floor(R() * 5)];
+        if (R() < 0.8) s += `<path d="M${(x - size * 0.3).toFixed(1)} ${(y - size * 0.34).toFixed(1)} A${(size * 0.3).toFixed(1)} ${(size * 0.3).toFixed(1)} 0 0 1 ${(x + size * 0.3).toFixed(1)} ${(y - size * 0.34).toFixed(1)} Z" fill="${hc}"/>`;
+        if (R() < 0.05) s += `<rect x="${(x + size * 0.2).toFixed(1)}" y="${(y - size * 1.6).toFixed(1)}" width="${(size * 1.3).toFixed(1)}" height="${(size * 0.8).toFixed(1)}" fill="${R() < 0.5 ? '#ffffff' : '#1d4ed8'}" stroke="#0b1530" stroke-width="1"/>`;
       }
     }
     // aisles
     for (let x = 160; x < W; x += 320) s += `<path d="M${x} ${y0 - curve(x, depth)} L${x + (x - W / 2) * 0.05} ${y1 - curve(x, depth * 0.8)}" stroke="#cbd5e1" stroke-width="${size * 0.7}" opacity=".85"/>`;
     return s;
   };
+  parts.push(`<g filter="url(#${id}-dof)">`);
   parts.push(tier(205, 345, 13, 45, '#3b5b9a'));
   parts.push(`<path d="M0 ${350 - curve(0, 36)} ${Array.from({ length: 41 }, (_, i) => { const x = i * 48; return `L${x} ${350 - curve(x, 36)}`; }).join(' ')} L1920 ${372 - curve(1920, 36)} ${Array.from({ length: 41 }, (_, i) => { const x = 1920 - i * 48; return `L${x} ${372 - curve(x, 36)}`; }).join(' ')} Z" fill="#1e40af" stroke="${INK}" stroke-width="2"/>`);
   parts.push(tier(372, 528, 17, 30, '#334e86'));
+  // the roof throws shade over the upper tier; sunlight falls on the lower one
+  parts.push(`<path d="M0 ${200 - curve(0, 45)} ${Array.from({ length: 41 }, (_, i) => { const x = i * 48; return `L${x} ${200 - curve(x, 45)}`; }).join(' ')} L1920 ${300 - curve(1920, 40)} ${Array.from({ length: 41 }, (_, i) => { const x = 1920 - i * 48; return `L${x} ${300 - curve(x, 40) + 20 * Math.sin(i / 3)}`; }).join(' ')} Z" fill="#0b1530" opacity=".38"/>`);
+  parts.push(`<rect x="0" y="380" width="${W}" height="150" fill="url(#${id}-sun)"/>`);
+  parts.push(`</g>`);
 
   // --- advertising boards + track
   parts.push(`<rect x="0" y="526" width="${W}" height="34" fill="#1d4ed8" stroke="${INK}" stroke-width="3"/>`);
@@ -106,5 +118,7 @@ export function stadiumSvg(id = 'stadium', opts = {}) {
     parts.push(`<g transform="translate(1480 ${gy - 92})"><path d="M0 96 V0 H190 V96" fill="none" stroke="#fff" stroke-width="7"/>
       <g stroke="#fff" stroke-width="1.6" opacity=".75">${Array.from({ length: 12 }, (_, i) => `<line x1="${8 + i * 16}" y1="4" x2="${14 + i * 15.5}" y2="96"/>`).join('')}${Array.from({ length: 6 }, (_, i) => `<line x1="4" y1="${12 + i * 15}" x2="186" y2="${12 + i * 15}"/>`).join('')}</g></g>`);
   }
+  parts.push(`<rect x="0" y="${gy}" width="${W}" height="${H - gy}" fill="url(#${id}-light)"/>`);
+  parts.push(`<rect width="${W}" height="${H}" fill="url(#${id}-vig)"/>`);
   return `<svg id="${id}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice">${parts.join('')}</svg>`;
 }

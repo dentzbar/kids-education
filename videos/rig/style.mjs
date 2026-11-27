@@ -27,18 +27,47 @@ export function hand(skin, shade, { open = 1, flip = false } = {}) {
 }
 
 /** Mouth shapes for lip-sync, centred on (0,0). Each is a full <g>; show one at a time. */
-export function mouths(id, { w = 46 } = {}) {
-  const h = w / 46;
-  const open = (dx, top, bot, teeth = true, tongue = true) => `
-    <path d="M${-dx} 0 Q0 ${top} ${dx} 0 Q${dx * 0.9} ${bot} 0 ${bot + 4} Q${-dx * 0.9} ${bot} ${-dx} 0 Z" fill="#6a1a1f" ${ink(4.5)}/>
-    ${tongue ? `<path d="M${-dx * 0.55} ${bot * 0.82} Q0 ${bot * 0.45} ${dx * 0.55} ${bot * 0.82} Q0 ${bot + 2} ${-dx * 0.55} ${bot * 0.82} Z" fill="#ef7f88"/>` : ''}
-    ${teeth ? `<path d="M${-dx * 0.86} 2 Q0 ${top + 6} ${dx * 0.86} 2 L${dx * 0.8} 11 Q0 ${top + 15} ${-dx * 0.8} 11 Z" fill="#fff"/>` : ''}`;
-  const shapes = {
-    smile: `<path d="M${-w * 0.8} -4 Q0 ${w * 0.7} ${w * 0.8} -4" fill="none" ${ink(5)}/><path d="M${-w * 0.85} -8 l-6 -4 M${w * 0.85} -8 l6 -4" ${ink(4)}/>`,
-    a: open(w, 6 * h, 50 * h),      // big "AH" (laugh / shout)
-    e: open(w * 0.95, 4 * h, 26 * h, true, false),
-    o: `<ellipse cx="0" cy="16" rx="${w * 0.42}" ry="${w * 0.5}" fill="#6a1a1f" ${ink(4.5)}/><ellipse cx="0" cy="30" rx="${w * 0.25}" ry="${w * 0.16}" fill="#ef7f88"/>`,
-    m: `<path d="M${-w * 0.55} 6 Q0 12 ${w * 0.55} 6" fill="none" ${ink(5)}/>`,
+export function mouths(id, { w = 46 } = {}, show = 'smile') {
+  const open = (dx, top, bot, teeth = true, tongue = true) => {
+    const d = `M${-dx} 0 Q0 ${top} ${dx} 0 Q${dx * 0.92} ${bot} 0 ${bot + 4} Q${-dx * 0.92} ${bot} ${-dx} 0 Z`;
+    return `<clipPath id="${id}-c${dx}${bot}"><path d="${d}"/></clipPath>
+    <path d="${d}" fill="#5a1218"/>
+    <g clip-path="url(#${id}-c${dx}${bot})">
+      <path d="M${-dx} ${bot * 0.35} Q0 ${bot * 0.2} ${dx} ${bot * 0.35} L${dx} ${bot + 10} L${-dx} ${bot + 10} Z" fill="#3a0a0f"/>
+      ${tongue ? `<ellipse cx="0" cy="${bot + 2}" rx="${dx * 0.62}" ry="${bot * 0.42}" fill="#ef7f88"/><path d="M0 ${bot * 0.72} Q2 ${bot * 0.9} 0 ${bot}" stroke="#c9505c" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}
+      ${teeth ? `<path d="M${-dx} -4 Q0 ${top - 4} ${dx} -4 L${dx} 12 Q0 ${top + 16} ${-dx} 12 Z" fill="#ffffff"/><path d="M${-dx} 9 Q0 ${top + 13} ${dx} 9 L${dx} 14 Q0 ${top + 18} ${-dx} 14 Z" fill="#d9dee6"/>` : ''}
+    </g>
+    <path d="${d}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M${-dx - 4} -6 Q${-dx - 10} 0 ${-dx - 6} 6 M${dx + 4} -6 Q${dx + 10} 0 ${dx + 6} 6" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M${-dx * 0.4} ${bot + 14} Q0 ${bot + 19} ${dx * 0.4} ${bot + 14}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`;
   };
-  return Object.entries(shapes).map(([k, v]) => `<g id="${id}-${k}" class="${id}-shape" opacity="${k === 'smile' ? 1 : 0}">${v}</g>`).join('');
+  const shapes = {
+    smile: `<path d="M${-w * 0.8} -4 Q0 ${w * 0.75} ${w * 0.8} -4" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${-w * 0.88} -10 Q${-w * 0.98} -4 ${-w * 0.9} 2 M${w * 0.88} -10 Q${w * 0.98} -4 ${w * 0.9} 2" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`,
+    a: open(w, 6, 50),
+    e: open(w * 0.95, 4, 26, true, false),
+    o: `<ellipse cx="0" cy="16" rx="${w * 0.42}" ry="${w * 0.5}" fill="#5a1218" stroke="${INK}" stroke-width="5"/><ellipse cx="0" cy="30" rx="${w * 0.25}" ry="${w * 0.16}" fill="#ef7f88"/>`,
+    m: `<path d="M${-w * 0.55} 6 Q0 12 ${w * 0.55} 6" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`,
+    grin: (() => {
+      const d = `M${-w * 1.1} -12 Q0 6 ${w * 1.1} -12 Q${w * 0.9} 54 0 58 Q${-w * 0.9} 54 ${-w * 1.1} -12 Z`;
+      return `<clipPath id="${id}-cg"><path d="${d}"/></clipPath><path d="${d}" fill="#5a1218"/>
+        <g clip-path="url(#${id}-cg)"><ellipse cx="0" cy="58" rx="${w * 0.7}" ry="24" fill="#ef7f88"/>
+          <path d="M${-w * 1.2} -16 Q0 4 ${w * 1.2} -16 L${w * 1.2} 14 Q0 30 ${-w * 1.2} 14 Z" fill="#fff"/>
+          <rect x="${w * 0.1}" y="0" width="${w * 0.3}" height="26" fill="#5a1218"/>
+          <path d="M${-w * 1.2} 10 Q0 26 ${w * 1.2} 10 L${w * 1.2} 16 Q0 32 ${-w * 1.2} 16 Z" fill="#d9dee6"/></g>
+        <path d="${d}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linejoin="round"/>
+        <path d="M${-w * 1.16} -18 Q${-w * 1.3} -10 ${-w * 1.18} -2 M${w * 1.16} -18 Q${w * 1.3} -10 ${w * 1.18} -2" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+    })(),
+    smirk: `<path d="M${-w * 0.7} 6 Q${w * 0.1} 16 ${w * 0.85} -14" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${w * 0.78} -22 Q${w * 0.98} -16 ${w * 0.9} -6" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`,
+  };
+  return Object.entries(shapes).map(([k, v]) => `<g id="${id}-${k}" class="${id}-shape" opacity="${k === show ? 1 : 0}">${v}</g>`).join('');
+}
+
+export const O = (w = 7) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+export const I = (w = 3.5) => `fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+/** A filled form with a cel shade + highlight clipped inside it, then its contour on top. */
+export function form(id, d, base, { shade, shadeD, light, lightD, w = 7, extra = '' } = {}) {
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath>
+    <path d="${d}" fill="${base}"/>
+    <g clip-path="url(#${id})">${shade ? `<path d="${shadeD}" fill="${shade}"/>` : ''}${light ? `<path d="${lightD}" fill="${light}"/>` : ''}${extra}</g>
+    <path d="${d}" fill="none" ${O(w)}/>`;
 }
