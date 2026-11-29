@@ -25,6 +25,13 @@ export class QuizFrame extends Frame {
     this.answered = new Array(this.questions.length).fill(false);
     this.finished = false;
     this.result = null;
+    // shuffle multiple-choice options (not true/false) so the right answer moves around
+    this.order = this.questions.map((q) => {
+      const idx = q.options().map((_, i) => i);
+      if (q.constructor.name === 'TrueFalse') return idx;
+      for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+      return idx;
+    });
   }
   get steps() { return this.questions.length + 1; } // + summary
   enter() { if (this.finished && !this.result?.passed && this.opts.exam) this.reset(); }
@@ -48,7 +55,7 @@ export class QuizFrame extends Frame {
     const el = document.createElement('section');
     el.className = 'stage';
     el.dir = 'rtl';
-    const opts = q.options();
+    const opts = this.order[this.step].map((i) => q.options()[i]);
     el.innerHTML = `
       <div class="quiz-head">
         <span class="lang-badge">${this.opts.exam ? '🎓' : '❓'} ${esc(this.title.he)} · ${esc(this.title.en)}</span>
